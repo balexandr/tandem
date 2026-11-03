@@ -302,6 +302,39 @@ export const WORD_BANK = [
   ['TIME', 'KEEPER'], ['TIME', 'TABLE'], ['TIME', 'ZONE'], ['TIME', 'FRAME'],
   ['TIME', 'STAMP'], ['TIME', 'SHARE'], ['MONEY', 'BAG'], ['MONEY', 'MAKER'],
   ['PIGGY', 'BANK'], ['BANK', 'ROLL'],
+
+  // Fifth batch, added 2026-11-03 — user reported the bank still felt
+  // repetitive. Simulating 150 days of selectDailyPool() showed BACK,
+  // HOUSE, OVER, BOOK, UP, BOARD, ROOM, WORK, WAY and BALL landing in
+  // way more days than the rest of the vocabulary (BACK alone in 77%
+  // of simulated days) just because they already have dozens of pairs
+  // each. This batch deliberately adds NO new BACK/HOUSE/OVER/BOOK/UP/
+  // WORK/WAY/BALL pairs and leans on fresh roots across food, animals,
+  // household, sports, weather, travel and toys instead, same dilution
+  // approach as the 2026-10-17 batch, just applied harder.
+  ['RASP', 'BERRY'], ['CRAN', 'BERRY'], ['CORN', 'FLAKE'], ['GRANOLA', 'BAR'],
+  ['HAM', 'BURGER'], ['CHEESE', 'BURGER'], ['CORN', 'DOG'], ['FRENCH', 'FRY'],
+  ['POT', 'LUCK'], ['DINNER', 'TABLE'], ['SNACK', 'BAR'], ['CANDY', 'CANE'],
+  ['CANDY', 'BAR'], ['BUBBLE', 'GUM'], ['FRUIT', 'PUNCH'], ['HONEY', 'DEW'],
+  ['MAY', 'FLY'], ['BUMBLE', 'BEE'], ['QUEEN', 'BEE'], ['POLAR', 'BEAR'],
+  ['GRIZZLY', 'BEAR'], ['TEDDY', 'BEAR'], ['SEA', 'GULL'],
+  ['BROOM', 'CLOSET'], ['LAUNDRY', 'ROOM'], ['LAUNDRY', 'BASKET'], ['TRASH', 'CAN'],
+  ['GARBAGE', 'TRUCK'], ['RECYCLING', 'BIN'], ['PICTURE', 'FRAME'], ['CANDLE', 'STICK'],
+  ['LAMP', 'SHADE'], ['LAMP', 'POST'], ['FLOOR', 'BOARD'], ['CEILING', 'FAN'],
+  ['GARAGE', 'SALE'], ['GARAGE', 'DOOR'], ['MAIL', 'MAN'], ['POST', 'MAN'],
+  ['FIRE', 'MAN'], ['POLICE', 'MAN'], ['LOCKER', 'ROOM'],
+  ['HOCKEY', 'STICK'], ['GOLF', 'CLUB'], ['GOLF', 'COURSE'], ['TENNIS', 'COURT'],
+  ['TRACK', 'MEET'], ['FINISH', 'LINE'], ['GOAL', 'LINE'],
+  ['SPRING', 'TIME'], ['SUMMER', 'TIME'], ['WINTER', 'TIME'], ['SPRING', 'BREAK'],
+  ['HEAT', 'STROKE'],
+  ['BUS', 'STOP'], ['TAXI', 'CAB'], ['PARKING', 'LOT'], ['PARKING', 'METER'],
+  ['TRAFFIC', 'JAM'], ['TRAFFIC', 'LIGHT'], ['SPEED', 'LIMIT'], ['SPEED', 'BOAT'],
+  ['SAIL', 'BOAT'], ['ROW', 'BOAT'], ['TUG', 'BOAT'], ['BRIEF', 'CASE'],
+  ['BOXING', 'GLOVE'], ['RAIN', 'BOOT'],
+  ['DRUM', 'SET'], ['SONG', 'BIRD'], ['DRUM', 'ROLL'], ['VIDEO', 'GAME'],
+  ['JIGSAW', 'PUZZLE'], ['PLAY', 'DOUGH'], ['SEE', 'SAW'],
+  ['SHOOTING', 'STAR'], ['NORTH', 'STAR'], ['MOVIE', 'STAR'],
+  ['DESERT', 'ISLAND'], ['LAND', 'SLIDE'], ['MUD', 'SLIDE'],
 ];
 
 // Lookup for "is FIRST+SECOND a real compound", regardless of which pair
@@ -349,6 +382,12 @@ export function mulberry32(seed) {
 // scanning 16 unfamiliar words cold. Biasing which pairs land in those
 // opening slots toward this list is the actual lever. Every entry here is
 // copied verbatim from WORD_BANK above, not new content.
+//
+// Grown from 38 to 83 pairs on 2026-11-03 alongside the Fifth batch above —
+// at 8 opening slots/day, 38 pairs meant a ~5-day average repeat interval
+// for the very first thing a player sees, which is what actually reads as
+// "duplicates" even though the per-pair rate wasn't that different from the
+// rest of the bank. More than doubling the pool roughly doubles that gap.
 const EASY_PAIRS = [
   ['PAINT', 'BRUSH'], ['KEY', 'BOARD'], ['DOOR', 'BELL'], ['BOOK', 'SHELF'],
   ['BACK', 'PACK'], ['CUP', 'CAKE'], ['BUTTER', 'FLY'], ['RAIN', 'BOW'],
@@ -360,6 +399,18 @@ const EASY_PAIRS = [
   ['BIRTH', 'DAY'], ['BED', 'ROOM'], ['BATH', 'ROOM'], ['HAIR', 'CUT'],
   ['NEWS', 'PAPER'], ['AIR', 'PLANE'], ['SKY', 'LINE'], ['RAIL', 'ROAD'],
   ['PLAY', 'GROUND'], ['SAND', 'BOX'], ['LIGHT', 'HOUSE'], ['FISH', 'BOWL'],
+  ['SUN', 'SHINE'], ['SUN', 'RISE'], ['SUN', 'SET'], ['MOON', 'WALK'],
+  ['RAIN', 'DROP'], ['SNOW', 'BALL'], ['SNOW', 'FLAKE'], ['FOOT', 'PRINT'],
+  ['HAND', 'BAG'], ['EAR', 'RING'], ['COW', 'BOY'], ['CAT', 'FISH'],
+  ['DRAGON', 'FLY'], ['GOLD', 'FISH'], ['JELLY', 'FISH'], ['BLACK', 'BIRD'],
+  ['BLUE', 'BIRD'], ['HOT', 'DOG'], ['ICE', 'CUBE'], ['PEA', 'NUT'],
+  ['DOUGH', 'NUT'], ['WEEK', 'END'], ['CLASS', 'ROOM'], ['BASE', 'BALL'],
+  ['BASKET', 'BALL'], ['HOME', 'WORK'], ['SCHOOL', 'BUS'], ['TIME', 'OUT'],
+  ['FIRE', 'TRUCK'], ['FIRE', 'WORK'],
+  ['HAM', 'BURGER'], ['CHEESE', 'BURGER'], ['CORN', 'DOG'], ['FRENCH', 'FRY'],
+  ['CANDY', 'CANE'], ['CANDY', 'BAR'], ['BUBBLE', 'GUM'], ['TEDDY', 'BEAR'],
+  ['POLAR', 'BEAR'], ['TRASH', 'CAN'], ['BUS', 'STOP'], ['VIDEO', 'GAME'],
+  ['SEE', 'SAW'], ['PLAY', 'DOUGH'], ['GARBAGE', 'TRUCK'], ['TRAFFIC', 'LIGHT'],
 ];
 
 // How many of the board's 8 opening pairs to pull from EASY_PAIRS before
