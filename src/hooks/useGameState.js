@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { selectDailyPool, seedFromString, mulberry32, isValidCompound } from '../data/wordBank';
 import { getTier, formatElapsed } from '../utils/scoring';
-import { computeRefill, rescueStranded } from '../utils/refill';
+import { computeRefill, rescueStranded, ensurePlayable } from '../utils/refill';
 
 const STORAGE_KEY = 'tandem-game-state';
 const EPOCH = '2026-09-15';
@@ -233,12 +233,19 @@ export function useGameState() {
         // stranded elsewhere on the board. Rescue it if it's now
         // unmatchable rather than let it sit dead. See rescueStranded's
         // comment in refill.js.
-        const { board: nextBoard, poolIndex: nextPoolIndex, orphanQueue } = rescueStranded({
+        const rescued = rescueStranded({
           board: refilled.board,
           freedSlots,
           matchedPairIds: [firstCell.pairId, cell.pairId],
           poolIndex: refilled.poolIndex,
           orphanQueue: refilled.orphanQueue,
+          pool,
+          isValidCompound,
+        });
+        // Never leave the board with no possible move while pairs remain.
+        const { board: nextBoard, poolIndex: nextPoolIndex, orphanQueue } = ensurePlayable({
+          ...rescued,
+          freedSlots,
           pool,
           isValidCompound,
         });

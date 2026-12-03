@@ -160,3 +160,27 @@ export function rescueStranded({ board, freedSlots, matchedPairIds, poolIndex, o
 
   return { board: nextBoard, poolIndex: nextPoolIndex, orphanQueue: nextOrphanQueue };
 }
+
+// Last-resort guarantee, run after computeRefill + rescueStranded. Those two
+// track completeness by pairId, but a cross-pair match can still leave the
+// board with no real compound on it: computeRefill may place a queued word
+// into a freed slot whose partner was the very word just matched away, and
+// rescueStranded skips freed slots, so the "guaranteed" pair is fake.
+// Fuzzing found this in ~1% of simulated games (2026-12-02), on the old bank
+// as well as the new one. If no move exists and the pool still has pairs,
+// put one fresh complete pair into the two freed slots so the player always
+// has something that can succeed.
+export function ensurePlayable({ board, freedSlots, poolIndex, orphanQueue, pool, isValidCompound }) {
+  const hasMove = board.some((a, i) => a && board.some((b, j) => b && i !== j && isValidCompound(a.word, b.word)));
+  if (hasMove || poolIndex >= pool.length) return { board, poolIndex, orphanQueue };
+
+  const nextBoard = [...board];
+  // Whatever sat in the freed slots is replaced; any queued partner waiting
+  // on a replaced 'first' can never complete now, so drop it.
+  const replaced = new Set(freedSlots.map((i) => board[i]?.pairId).filter((id) => id !== undefined));
+  const nextOrphanQueue = orphanQueue.filter((entry) => !replaced.has(entry.pairId));
+  const pair = pool[poolIndex];
+  nextBoard[freedSlots[0]] = { word: pair[0], pairId: poolIndex, role: 'first' };
+  nextBoard[freedSlots[1]] = { word: pair[1], pairId: poolIndex, role: 'second' };
+  return { board: nextBoard, poolIndex: poolIndex + 1, orphanQueue: nextOrphanQueue };
+}

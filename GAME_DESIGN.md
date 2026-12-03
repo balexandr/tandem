@@ -554,3 +554,48 @@ counting 1, 2, 3. Not yet redeployed live: this session's Tandem work
 word-bank sweeps, and this fix) has all been sitting uncommitted and
 undeployed since the initial gh-pages push, so the live site is still
 running the very first build.
+
+## 2026-12-02: Bank tripled, daily schedule, no-stuck guarantee
+
+**Report:** pairs were mostly repeats. Measured on the old code: the 8
+opening pairs repeated every ~9 days on average (sometimes the next day),
+and 433 of the first 20 pairs per day came back within a week. Two causes:
+only 86 easy openers, and every day was an independent shuffle with no
+memory of earlier days.
+
+**Bank:** 1,060 -> 3,056 pairs, imported from Chain Link's hand-checked
+compound bank minus ~580 that fail this file's rules (obscure splits,
+coincidental spellings like FOR+GET, brands, adult terms). Easy openers
+86 -> 190.
+
+**Schedule:** `scripts/build-schedule.mjs` writes `src/data/schedule.json`,
+the first 40 pairs of each day chosen in date order with memory: easy
+openers rest 21 days, other pairs 120 days, no word two days running,
+least-used pairs first. `selectDailyPool` serves those first, then fills
+the rest of the 130-pair pool the old way. Append-only (`--to=`).
+Starts 2026-12-02 (deployed with nobody mid-game, so no day needed
+freezing; normally keep already-started days identical, since a changed
+pool fails the save fingerprint and drops that player's progress).
+Result through 2028-03-31: openers at least 17 days apart (avg 24), first
+20 pairs avg 81 days apart.
+
+**Stuck-board bug (pre-existing):** a cross-pair match could leave the
+board with no valid move while pairs remained: computeRefill could drop a
+queued word into a freed slot whose partner was the word just matched
+away, and rescueStranded skips freed slots. Fuzzing hit it in 0.8% of games
+on the old bank, 1.2% on the new one. `ensurePlayable` now runs last and
+deals a fresh complete pair into the freed slots if no move exists. 0 stuck
+boards in 9,680 simulated games (every scheduled day, 20 runs each).
+
+**Same day, follow-up:** every tile must be a real word on its own. Removed
+25 pairs: 6 where a half isn't a word (ALLEY+OOP, PHOTO+OP, CHOP+SUEY,
+DRIVE+THRU, FERRIS+WHEEL, LEMON+ADE) and 19 where a half is a suffix that
+only looks like a word (KING+DOM, NUT+MEG, DUCK+LING, LAND/CITY+SCAPE,
+FRIEND/HARD/TOWN+SHIP, BOY/CHILD/BROTHER/FATHER+HOOD, BACK/UP/AFTER+WARD,
+CLOCK/STREET+WISE, TIME+LESS, WHOLE+SOME). No one was mid-game, so the
+schedule was rebuilt starting 2026-12-02 (no frozen days); all checks
+re-run clean.
+
+Tiles also auto-fit long words now (CHRISTMAS, TEMPERATURE): CSS sizes the
+word from tile width and letter count, then TandemGrid measures and shrinks
+anything still too wide. Not yet checked in a real browser.
