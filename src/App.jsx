@@ -14,6 +14,7 @@ import { toLeaderboardScore } from './utils/leaderboardScore';
 import { fetchTodayBoard, findMyRow, wouldQualify, submitAllTimeScore } from './utils/leaderboard';
 import { getCurrentUser } from './lib/auth';
 import { IconCheckmark, IconShare, IconLeaderboard, IconTrophy } from './components/Icons';
+import { recordHistory } from './lib/history';
 
 const HOW_TO_PLAY_KEY = 'tandem-how-to-play-seen';
 
@@ -82,6 +83,7 @@ export default function App() {
     if (gameStatus === 'ended') {
       recordGame(dateKey, score);
       recordTodayShare('tandem', dateKey, generateShareText());
+      recordHistory('tandem', 'won', toLeaderboardScore(score, elapsedSeconds).scoreDisplay);
       // Fire-and-forget all-time submission — no reason to make a
       // signed-in player open the leaderboard and switch to the
       // All-Time tab themselves just to get considered. The RPC is
