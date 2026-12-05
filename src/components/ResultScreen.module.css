@@ -286,3 +286,10 @@
   color: var(--text-secondary);
   letter-spacing: 0.05em;
 }
+
+/* Module-local copies: keyframes defined globally are not visible
+   to CSS Modules (names get hashed), so each module defines its own. */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}

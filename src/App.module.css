@@ -233,29 +233,6 @@
   line-height: 1.5;
 }
 
-/* ── No puzzle ────────────────────────────────── */
-.noPuzzle {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.noPuzzleEmoji {
-  font-size: 3rem;
-  margin-bottom: 8px;
-}
-
-.muted {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  font-weight: 400;
-}
-
 /* ── Footer ───────────────────────────────────── */
 .footer {
   margin-top: auto;
@@ -344,4 +321,16 @@
 @keyframes allTimeToastIn {
   from { opacity: 0; transform: translate(-50%, -8px); }
   to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Module-local copies: keyframes defined globally are not visible
+   to CSS Modules (names get hashed), so each module defines its own. */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
 }

@@ -15,6 +15,7 @@ import { fetchTodayBoard, findMyRow, wouldQualify, submitAllTimeScore } from './
 import { getCurrentUser } from './lib/auth';
 import { IconCheckmark, IconShare, IconLeaderboard, IconTrophy } from './components/Icons';
 import { recordHistory } from './lib/history';
+import { shareOrCopy } from './utils/share';
 
 const HOW_TO_PLAY_KEY = 'tandem-how-to-play-seen';
 
@@ -33,6 +34,8 @@ export default function App() {
     timeBonusToken,
     elapsedSeconds,
     boardCleared,
+    finishRecorded,
+    markFinishRecorded,
     handleCellClick,
     handleShuffle,
     missedIndices,
@@ -45,10 +48,10 @@ export default function App() {
   const [showStats, setShowStats] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [resultDismissed, setResultDismissed] = useState(false);
+  // A new day's puzzle (tab left open past midnight) gets its own result.
+  useEffect(() => { setResultDismissed(false); }, [dateKey]);
   // Hold the result modal back a beat when time runs out so the player
-  // sees the frozen board with missed pairs highlighted first, before
-  // being whisked to the share screen. Same pattern as Dial's win-reveal
-  // delay.
+  // sees the frozen board with missed pairs highlighted first.
   const [revealResult, setRevealResult] = useState(false);
   useEffect(() => {
     if (gameStatus !== 'ended') { setRevealResult(false); return; }
@@ -58,9 +61,8 @@ export default function App() {
   const [shareAllCount, setShareAllCount] = useState(0);
   const [shareAllCopied, setShareAllCopied] = useState(false);
   const currentYear = new Date().getFullYear();
-  // Set to the rank just earned on the all-time board; the submission
-  // itself is already fire-and-forget (see the effect below), this is
-  // only a brief heads-up so "automatic" doesn't also mean "invisible."
+  // Rank just earned on the all-time board (submitted in the background
+  // below); shown briefly as a toast.
   const [allTimeRank, setAllTimeRank] = useState(null);
   useEffect(() => {
     if (allTimeRank == null) return;
@@ -79,18 +81,16 @@ export default function App() {
     try { localStorage.setItem(HOW_TO_PLAY_KEY, '1'); } catch {}
   };
 
+  // End-of-run side effects fire once per day: finishRecorded is persisted
+  // with the game, so reloading a finished day never repeats them.
   useEffect(() => {
-    if (gameStatus === 'ended') {
+    if (gameStatus === 'ended' && !finishRecorded) {
+      markFinishRecorded();
       recordGame(dateKey, score);
       recordTodayShare('tandem', dateKey, generateShareText());
       recordHistory('tandem', 'won', toLeaderboardScore(score, elapsedSeconds).scoreDisplay);
-      // Fire-and-forget all-time submission — no reason to make a
-      // signed-in player open the leaderboard and switch to the
-      // All-Time tab themselves just to get considered. The RPC is
-      // already safe to call on every run: it silently no-ops if the
-      // score isn't an improvement on their own existing one and
-      // isn't currently top 10 (see LEADERBOARD_DESIGN.md), so this
-      // never needs its own qualifying check first.
+      // Fire-and-forget all-time submission for signed-in players. The RPC
+      // no-ops on a non-improving or non-qualifying score, so no pre-check.
       getCurrentUser().then((user) => {
         if (!user) return;
         submitAllTimeScore('tandem', toLeaderboardScore(score, elapsedSeconds))
@@ -104,13 +104,11 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameStatus]);
 
-  // Auto-opens the leaderboard (initials prompt included) a beat after
-  // a qualifying run, instead of making the player click "today's
-  // leaderboard" to find out they made the cut. Longer delay than the
-  // other games since this one already waits 1600ms to reveal the
-  // result screen itself (see revealResult above).
+  // Auto-open the leaderboard (initials prompt included) after a
+  // qualifying run. Longer delay than other games since the result
+  // screen itself already waits 1600ms (see revealResult above).
   useEffect(() => {
-    if (gameStatus !== 'ended') return;
+    if (gameStatus !== 'ended' || finishRecorded) return;
     const t = setTimeout(() => {
       const pending = toLeaderboardScore(score, elapsedSeconds);
       fetchTodayBoard('tandem', dateKey).then((board) => {
@@ -132,19 +130,7 @@ export default function App() {
   const handleShareAll = async () => {
     const text = buildShareAllText(dateKey);
     if (!text) return;
-    if (navigator.share) {
-      try { await navigator.share({ text }); return; } catch {}
-    }
-    try { await navigator.clipboard.writeText(text); }
-    catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.cssText = 'position:fixed;opacity:0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    }
+    if (await shareOrCopy(text) !== 'copied') return;
     setShareAllCopied(true);
     setTimeout(() => setShareAllCopied(false), 2500);
   };
@@ -169,20 +155,16 @@ export default function App() {
     </footer>
   );
 
-  const Logo = () => (
-    <h1 className={styles.logo}>
-      <GameLogo />
-      <span className={styles.logoText}>Tandem</span>
-    </h1>
-  );
-
   if (!initialized) return null;
 
   return (
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <Logo />
+          <h1 className={styles.logo}>
+            <GameLogo />
+            <span className={styles.logoText}>Tandem</span>
+          </h1>
           {puzzleNumber > 0 && <span className={styles.puzzleNumber}>#{puzzleNumber}</span>}
         </div>
         <div className={styles.headerRight}>

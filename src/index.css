@@ -45,7 +45,7 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Arcade energy floor, not another dark-card grid — this is the game's
+/* Arcade energy floor, not another dark-card grid: this is the game's
    one big chance to NOT look like every other NoodleGame's flat dark
    background (see the "Visual identity" note in GAME_DESIGN.md). Deep
    near-black base, a searchlight burst of rays rising from below like a
@@ -91,7 +91,7 @@ body::before {
   to   { transform: rotate(360deg); }
 }
 
-/* Drifting spark motes — same visual language as the match-effect and
+/* Drifting spark motes, same visual language as the match-effect and
    result-screen sparks, just ambient and much sparser, so a correct
    match's burst reads as "more of the thing already in the air" rather
    than an unrelated effect appearing from nowhere. */
@@ -127,22 +127,3 @@ button {
   outline: none;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(30px) scale(0.97); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes fadeInOverlay {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.5; }
-}

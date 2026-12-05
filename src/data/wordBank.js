@@ -854,7 +854,7 @@ export function isValidCompound(first, second) {
 // Deterministic string -> uint32 seed (same string always yields same seed,
 // same convention as the rest of the suite keying daily puzzles off a date
 // string like getTodayKey()'s en-CA/America-New_York output). Exported so
-// useGameState can seed its own board-layout shuffle off the same dateKey
+// utils/game.js can seed its own board-layout shuffle off the same dateKey
 // without duplicating this logic.
 export function seedFromString(str) {
   let seed = 0;
@@ -877,9 +877,19 @@ export function mulberry32(seed) {
   };
 }
 
+// In-place Fisher-Yates shuffle driven by `rng` (seeded for anything that
+// must be identical for every player, Math.random for cosmetic shuffles).
+export function shuffleInPlace(arr, rng) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 // Subset of WORD_BANK entries most players recognize on sight (short,
 // everyday compounds). The board deals its OPENING pairs complete and
-// findable no matter what (see buildInitialBoard in useGameState.js), so
+// findable no matter what (see buildInitialBoard in utils/game.js), so
 // initial difficulty was never about missing partners: it was about
 // scanning 16 unfamiliar words cold. Biasing which pairs land in those
 // opening slots toward this list is the actual lever. Every entry here is
@@ -977,23 +987,13 @@ export function selectDailyPool(dateKey, count = 28) {
   if (scheduled) {
     for (const s of scheduled) take(s.split('|'));
   } else {
-    const shuffledEasy = [...EASY_PAIRS];
-    for (let i = shuffledEasy.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [shuffledEasy[i], shuffledEasy[j]] = [shuffledEasy[j], shuffledEasy[i]];
-    }
-    for (const pair of shuffledEasy) {
+    for (const pair of shuffleInPlace([...EASY_PAIRS], rng)) {
       if (pool.length >= EASY_OPENING_COUNT) break;
       take(pair);
     }
   }
 
-  const shuffled = [...WORD_BANK];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  for (const pair of shuffled) {
+  for (const pair of shuffleInPlace([...WORD_BANK], rng)) {
     if (pool.length >= count) break;
     take(pair);
   }

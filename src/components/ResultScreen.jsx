@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { getTier, formatElapsed } from '../utils/scoring';
+import { shareOrCopy } from '../utils/share';
+import { msUntilNextEtMidnight } from '../utils/game';
 import { IconClose, IconCheckmark, IconShare, IconTrophy, IconFlame, IconThumbsUp, IconSmile, IconMedal, IconStar, IconLeaderboard } from './Icons';
 import styles from './ResultScreen.module.css';
 
+// Next puzzle drops at midnight ET for everyone, not the viewer's local midnight.
 function getTimeToMidnight() {
-  const now = new Date();
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  tomorrow.setHours(0, 0, 0, 0);
-  const diff = tomorrow - now;
+  const diff = msUntilNextEtMidnight();
   return {
     hours: Math.floor(diff / 3600000),
     minutes: Math.floor((diff % 3600000) / 60000),
@@ -46,19 +45,7 @@ export default function ResultScreen({ puzzleNumber, score, elapsedSeconds, boar
   const shareText = generateShareText();
 
   const handleShare = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ text: shareText }); return; } catch {}
-    }
-    try { await navigator.clipboard.writeText(shareText); }
-    catch {
-      const ta = document.createElement('textarea');
-      ta.value = shareText;
-      ta.style.cssText = 'position:fixed;opacity:0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    }
+    if (await shareOrCopy(shareText) !== 'copied') return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
