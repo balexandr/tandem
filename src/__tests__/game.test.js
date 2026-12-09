@@ -143,6 +143,16 @@ describe('saved state', () => {
 });
 
 describe('selectCell', () => {
+  it('keeps dateKey and finishRecorded through a match (saves depend on dateKey)', () => {
+    const game = { ...newGame(pool, DATE), dateKey: DATE, finishRecorded: false };
+    const b = game.board;
+    let pick = null;
+    b.forEach((x, i) => b.forEach((y, j) => { if (!pick && x && y && i !== j && isValidCompound(x.word, y.word)) pick = [i, j]; }));
+    const after = selectCell(selectCell(game, pick[0], pool), pick[1], pool);
+    expect(after.score).toBe(1);
+    expect(after.dateKey).toBe(DATE);
+    expect(after.finishRecorded).toBe(false);
+  });
   const game = newGame(pool, DATE);
   const firstIdx = game.board.findIndex((c) => c.pairId === 0 && c.role === 'first');
   const secondIdx = game.board.findIndex((c) => c.pairId === 0 && c.role === 'second');

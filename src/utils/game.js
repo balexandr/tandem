@@ -182,7 +182,10 @@ export function selectCell(prev, index, pool, random = Math.random) {
   // Never leave the board with no possible move while pairs remain.
   const { board, poolIndex, orphanQueue } = ensurePlayable({ ...rescued, freedSlots, pool, isValidCompound });
 
+  // Spread prev so fields this function doesn't own (dateKey, finishRecorded)
+  // survive a match. Dropping dateKey stopped every save after the first match.
   return {
+    ...prev,
     board,
     poolIndex,
     orphanQueue,
