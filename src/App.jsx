@@ -16,6 +16,7 @@ import { getCurrentUser } from './lib/auth';
 import { IconCheckmark, IconShare, IconLeaderboard, IconTrophy } from './components/Icons';
 import { recordHistory } from './lib/history';
 import { shareOrCopy } from './utils/share';
+import BugReport from './components/BugReport';
 
 const HOW_TO_PLAY_KEY = 'tandem-how-to-play-seen';
 
@@ -150,6 +151,7 @@ export default function App() {
             : <><IconShare size={13} /> Share all completed ({shareAllCount}/{TOTAL_GAMES})</>}
         </button>
       )}
+      <BugReport game="Tandem" />
       <a href="https://noodlegames.co/privacy" target="_blank" rel="noopener noreferrer" className={styles.footerPrivacy}>Privacy Policy</a>
       <span className={styles.footerCopy}>© {currentYear} NoodleGames.co</span>
     </footer>
