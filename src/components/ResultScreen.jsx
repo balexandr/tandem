@@ -4,6 +4,7 @@ import { shareOrCopy } from '../utils/share';
 import { msUntilNextEtMidnight } from '../utils/game';
 import { IconClose, IconCheckmark, IconShare, IconTrophy, IconFlame, IconThumbsUp, IconSmile, IconMedal, IconStar, IconLeaderboard } from './Icons';
 import styles from './ResultScreen.module.css';
+import PlayNext from './PlayNext';
 
 // Next puzzle drops at midnight ET for everyone, not the viewer's local midnight.
 function getTimeToMidnight() {
@@ -135,6 +136,7 @@ export default function ResultScreen({ puzzleNumber, score, elapsedSeconds, boar
           <IconLeaderboard size={16} /> View today's leaderboard
         </button>
 
+        <PlayNext current="tandem" />
         <div className={styles.countdown}>
           <span className={styles.countdownLabel}>Next puzzle in</span>
           <span className={styles.countdownTime}>

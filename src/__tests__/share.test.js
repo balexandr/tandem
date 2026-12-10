@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { shareOrCopy } from '../utils/share';
-import { recordTodayShare, getCompletedTodayCount, buildShareAllText, TOTAL_GAMES } from '../utils/shareAll';
+import { recordTodayShare, getCompletedTodayCount, buildShareAllText, nextUnfinished, TOTAL_GAMES } from '../utils/shareAll';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -39,6 +39,16 @@ describe('shareAll (cross-game cookie)', () => {
       get cookie() { return [...jar].map(([k, v]) => `${k}=${v}`).join('; '); },
       set cookie(str) { const [kv] = str.split(';'); const i = kv.indexOf('='); jar.set(kv.slice(0, i), kv.slice(i + 1)); },
     });
+  });
+
+  it('nextUnfinished skips the current game and finished ones, wraps, and ends at null', () => {
+    // Roster order: ... realm, tandem, sway, tumble, taper, splice (wraps to pathways)
+    expect(nextUnfinished('2026-12-04', 'tandem')).toEqual({ id: 'sway', label: 'Sway', url: 'https://sway.noodlegames.co' });
+    recordTodayShare('sway', '2026-12-04', 'x');
+    expect(nextUnfinished('2026-12-04', 'tandem').id).toBe('tumble');
+    expect(nextUnfinished('2026-12-04', 'splice').id).toBe('pathways');
+    for (const id of ['pathways', 'quill', 'chainlink', 'sequence', 'knot', 'hunch', 'realm', 'tumble', 'taper', 'splice']) recordTodayShare(id, '2026-12-04', 'x');
+    expect(nextUnfinished('2026-12-04', 'tandem')).toBe(null);
   });
 
   it('counts and stitches today\'s results in roster order', () => {
