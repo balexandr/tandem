@@ -5,11 +5,20 @@ import { recordTodayShare, getCompletedTodayCount, buildShareAllText, TOTAL_GAME
 afterEach(() => vi.unstubAllGlobals());
 
 describe('shareOrCopy', () => {
-  it('uses the native share sheet when available', async () => {
+  beforeEach(() => vi.stubGlobal('window', { location: { origin: 'https://tandem.noodlegames.co' } }));
+  it('uses the native share sheet when available, with the game link', async () => {
     const share = vi.fn().mockResolvedValue();
     vi.stubGlobal('navigator', { share, clipboard: { writeText: vi.fn() } });
     expect(await shareOrCopy('hi')).toBe('shared');
-    expect(share).toHaveBeenCalledWith({ text: 'hi' });
+    expect(share).toHaveBeenCalledWith({ text: 'hi\nhttps://tandem.noodlegames.co' });
+  });
+  it('links Share All text to the hub, never twice', async () => {
+    const share = vi.fn().mockResolvedValue();
+    vi.stubGlobal('navigator', { share });
+    await shareOrCopy('Noodle Games: 2/12 solved today 🍜\n\nx');
+    expect(share.mock.calls[0][0].text).toBe('Noodle Games: 2/12 solved today 🍜\n\nx\nhttps://noodlegames.co');
+    await shareOrCopy('hi\nhttps://tandem.noodlegames.co');
+    expect(share.mock.calls[1][0].text).toBe('hi\nhttps://tandem.noodlegames.co');
   });
   it('falls back to the clipboard when sharing is cancelled or missing', async () => {
     const writeText = vi.fn().mockResolvedValue();
