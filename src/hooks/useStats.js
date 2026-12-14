@@ -1,5 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { getTier } from '../utils/scoring';
+import { syncStats, mergeStats } from '../lib/statsSync';
 import { getTodayKey, addDays } from '../utils/game';
 
 const STATS_KEY = 'tandem-stats';
@@ -87,6 +88,21 @@ export function applyGameResult(prev, dateKey, score) {
 
 export function useStats() {
   const [stats, setStats] = useState(loadStats);
+
+  // Signed in: fold in this game's account history so streaks follow the
+  // player across devices (hub STATS_SYNC_DESIGN.md).
+  useEffect(() => {
+    let live = true;
+    syncStats('tandem').then((server) => {
+      if (!live || !server) return;
+      setStats((prev) => {
+        const next = mergeStats(prev, server);
+        if (next !== prev) saveStats(next);
+        return next;
+      });
+    });
+    return () => { live = false; };
+  }, []);
 
   const recordGame = useCallback((dateKey, score) => {
     setStats((prev) => {

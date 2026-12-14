@@ -104,7 +104,7 @@ export default function ResultScreen({ puzzleNumber, score, elapsedSeconds, boar
           </div>
           <div className={styles.statItem}>
             <span className={styles.statValue}>{stats.bestScore ?? score}</span>
-            <span className={styles.statLabel}>Best</span>
+            <span className={styles.statLabel}>Best score</span>
           </div>
           <div className={styles.statItem}>
             <span className={styles.statValue}>{stats.currentStreak}</span>

@@ -19,16 +19,16 @@ export default function StatsScreen({ stats, onClose }) {
             <span className={styles.statLabel}>Played</span>
           </div>
           <div className={styles.statItem}>
+            <span className={styles.statValue}>{stats.bestScore ?? 0}</span>
+            <span className={styles.statLabel}>Best score</span>
+          </div>
+          <div className={styles.statItem}>
             <span className={styles.statValue}>{stats.currentStreak}</span>
             <span className={styles.statLabel}>Streak</span>
           </div>
           <div className={styles.statItem}>
             <span className={styles.statValue}>{stats.maxStreak}</span>
             <span className={styles.statLabel}>Best streak</span>
-          </div>
-          <div className={styles.statItem}>
-            <span className={styles.statValue}>{stats.bestScore ?? 0}</span>
-            <span className={styles.statLabel}>Best score</span>
           </div>
         </div>
 
