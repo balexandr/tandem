@@ -17,6 +17,7 @@ import { IconCheckmark, IconShare, IconLeaderboard, IconTrophy } from './compone
 import { recordHistory } from './lib/history';
 import { shareOrCopy } from './utils/share';
 import BugReport from './components/BugReport';
+import { useShareAllCard } from './utils/useShareAllCard';
 
 const HOW_TO_PLAY_KEY = 'tandem-how-to-play-seen';
 
@@ -128,7 +129,9 @@ export default function App() {
     setShareAllCount(getCompletedTodayCount(dateKey));
   }, [gameStatus, dateKey]);
 
+  const shareAllCard = useShareAllCard(dateKey, shareAllCount);
   const handleShareAll = async () => {
+    if (await shareAllCard.share()) return;
     const text = buildShareAllText(dateKey);
     if (!text) return;
     if (await shareOrCopy(text) !== 'copied') return;
